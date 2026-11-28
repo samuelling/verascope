@@ -164,6 +164,10 @@ body:not(.guided) #wizard{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:var(--panel2);border:1.5px solid var(--line);border-radius:20px;padding:6px 13px;cursor:pointer;font-size:13.5px}
 .chips button.on{border-color:var(--brass);background:#3a2f20;color:var(--brass2)}
+#shapeChips button,#cornerChips button{padding:4px 10px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+#shapeChips svg{width:16px;height:16px}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{border-color:var(--brass2);box-shadow:0 0 0 2px #0008 inset}
 .howto{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .howto h4{margin:12px 0 6px;font:600 15px var(--sans);color:var(--brass2)}
 .howto h4:first-child{margin-top:0}
@@ -314,7 +318,8 @@ body.learn .app,body.learn #wizard{display:none!important}
     <h3>Piece</h3>
     <div class="field" id="f_bg"><label>Surround / mask</label><select id="bgSel">
       <option value="#000000">Black</option><option value="#1b1712">Charcoal</option><option value="#efe6d2">Cream</option><option value="#d9c59c">Antique buff</option><option value="#8a8f86">Slate gray</option><option value="#ffffff">White</option></select></div>
-    <label class="chk" id="f_arch" style="margin:4px 0"><input type="checkbox" id="archChk"> Victorian arched tops</label><br>
+    <div class="field" id="f_shape"><label>Picture shape</label><select id="shapeSel"></select></div>
+    <div class="field" id="f_corner"><label>Card corners</label><select id="cornerSel"><option value="0">Square</option><option value="1">Rounded</option></select></div>
     <label class="chk" id="f_cap" style="margin:4px 0"><input type="checkbox" id="capChk"> Print captions</label><br>
     <label class="chk" id="f_mirror" style="margin:4px 0" title="Turn on if the printed side of the film will face away from your eyes (toward the light)."><input type="checkbox" id="mirrorChk"> Mirror (printed side faces the light)</label>
     <div class="field"><label>Resolution</label><select id="dpiSel"><option value="0">Auto</option><option value="300">300 dpi</option><option value="400">400 dpi</option><option value="600">600 dpi</option><option value="1200">1200 dpi</option></select></div>
@@ -394,6 +399,11 @@ body.learn .app,body.learn #wizard{display:none!important}
         <div><label class="t">Depth</label><div class="meter" style="margin-top:8px"><i id="meterI" style="left:0"></i></div><div class="msg" id="meterMsg" style="margin-top:8px"></div></div>
         <div><label class="t">Zoom</label><input type="range" id="wZoom" min="1" max="5" step="0.01"></div>
         <div><label class="t">Window</label><input type="range" id="wWin" min="-300" max="300" step="1"><div class="hint" style="display:flex;justify-content:space-between"><span>closer</span><button class="btn small" id="wNear">Reset to nearest</button><span>deeper</span></div></div>
+        <div id="wStyle"><label class="t">Style <span class="hint" style="text-transform:none;letter-spacing:0">(all pictures)</span></label>
+          <div class="chips" id="shapeChips" style="margin-top:6px"></div>
+          <div id="wCornerRow" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint">Card corners</span><div class="chips" id="cornerChips"></div></div>
+          <div id="wBgRow" style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="hint">Surround</span><span id="bgSw" style="display:flex;gap:6px"></span></div>
+        </div>
         <div><label class="t">Caption</label><input type="text" id="wTitle" placeholder="Optional title"></div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="wInc"> Print this one</label><label class="chk">× <input type="number" id="wCopies" min="1" max="99" style="width:56px"> copies</label></div>
         <button class="btn small" id="wToWorkshop" style="align-self:flex-start">Fine-tune alignment in the workshop</button>
@@ -877,7 +887,7 @@ function renderPiece(items,f,pxmm){
         const x0=Math.round(P(f.pw/2+side*f.centers/2-wW/2)),y0=Math.round(P(yC-wH/2));
         const ec=eyeCanvas(p,e,ew,eh,A);
         ctx.save();
-        if(f.arch&&f.kind==='card'){const ah=ew*0.2;ctx.beginPath();ctx.moveTo(x0,y0+eh);ctx.lineTo(x0,y0+ah);ctx.ellipse(x0+ew/2,y0+ah,ew/2,ah,0,Math.PI,2*Math.PI);ctx.lineTo(x0+ew,y0+eh);ctx.closePath();ctx.clip();}
+        const shp=shapeOf(f);if(shp!=='square'){ctx.beginPath();shapePath(ctx,x0,y0,ew,eh,shp,P(f.bleed));ctx.clip();}
         ctx.drawImage(ec,x0,y0);ctx.restore();
       }
       if(f.caption&&p.title){
@@ -895,6 +905,17 @@ function renderPiece(items,f,pxmm){
   if(f.mirror&&(f.kind==='slide'||f.kind==='reel')){const m=mkCanvas(W,H),mc=m.getContext('2d');mc.translate(W,0);mc.scale(-1,1);mc.drawImage(c,0,0);return m;}
   return c;
 }
+const SHAPES=[['square','Square'],['rounded','Rounded corners'],['arch','Shallow arch'],['tall','Tall arch'],['oval','Oval']];
+function shapeOf(f){return f.shape||(f.arch?'arch':'square');}
+// Clip path for one picture window. Both eyes get the identical shape at the identical place, so the frame stays a clean stereo window.
+function shapePath(ctx,x,y,w,h,shape,inset=0){
+  if(inset>0&&inset<Math.min(w,h)/4){x+=inset;y+=inset;w-=2*inset;h-=2*inset;}
+  if(w<4||h<4){ctx.rect(x,y,Math.max(w,0),Math.max(h,0));return;}
+  if(shape==='rounded'){const r=Math.min(w,h)*0.09;ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  else if(shape==='arch'||shape==='tall'){const ah=shape==='arch'?Math.min(w*0.2,h*0.3):Math.min(w/2,h*0.55);ctx.moveTo(x,y+h);ctx.lineTo(x,y+ah);ctx.ellipse(x+w/2,y+ah,w/2,ah,0,Math.PI,2*Math.PI);ctx.lineTo(x+w,y+h);ctx.closePath();}
+  else if(shape==='oval'){ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,2*Math.PI);ctx.closePath();}
+  else ctx.rect(x,y,w,h);
+}
 function fitText(ctx,t,x,y,maxW){const w=ctx.measureText(t).width;if(w>maxW){ctx.save();ctx.translate(x,y);ctx.scale(maxW/w,1);ctx.fillText(t,0,0);ctx.restore();}else ctx.fillText(t,x,y);}
 
 /* ====================== preview ====================== */
@@ -908,12 +929,14 @@ function draw(){
   const p=cur();$('#empty').style.display=p?'none':'flex';
   dispMap=null;if(!p){updateReadout();return;}
   const f=fmt(),A=fmtAspect(f),pad=14*dpr,v=state.view;
+  if(W<60||H<60){updateReadout();return;}
   if(v==='piece'){
     const items=f.kind==='reel'?reelPairs():p;
     const pxmm=Math.min((W-2*pad)/f.pw,(H-2*pad)/f.ph);
     const pc=renderPiece(items,f,pxmm);
     const x=(W-pc.width)/2,y=(H-pc.height)/2;
-    ctx.fillStyle='#3a332b';ctx.fillRect(x-2,y-2,pc.width+4,pc.height+4);ctx.drawImage(pc,x,y);
+    if(f.radius>0&&f.kind!=='reel'){const r=f.radius*pxmm;ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,pc.width,pc.height,r):ctx.rect(x,y,pc.width,pc.height);ctx.clip();ctx.drawImage(pc,x,y);ctx.restore();}
+    else{ctx.fillStyle='#3a332b';ctx.fillRect(x-2,y-2,pc.width+4,pc.height+4);ctx.drawImage(pc,x,y);}
   }else{
     const two=v==='parallel'||v==='cross',gap=two?12*dpr:0;
     let ew=(W-2*pad-gap)/(two?2:1),eh=ew/A;if(eh>H-2*pad){eh=H-2*pad;ew=eh*A;}
@@ -1107,7 +1130,8 @@ function refreshOutput(){
   const f=fmt();
   $('#fmtNote').innerHTML=`${esc(f.note)}<ol>${f.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   $('#bgSel').value=f.bg;if($('#bgSel').value!==f.bg){$('#bgSel').value='#000000';}
-  $('#f_arch').style.display=f.kind==='card'?'':'none';$('#archChk').checked=!!f.arch;
+  $('#f_shape').style.display=(f.kind==='card'||f.kind==='slide')?'':'none';$('#shapeSel').value=shapeOf(f);
+  $('#f_corner').style.display=f.kind==='card'?'':'none';$('#cornerSel').value=f.radius>0?'1':'0';
   $('#f_cap').style.display=(f.kind==='card'||f.kind==='slide')?'':'none';$('#capChk').checked=!!f.caption;
   $('#f_mirror').style.display=(f.kind==='slide'||f.kind==='reel')?'':'none';$('#mirrorChk').checked=!!f.mirror;
   $('#f_bg').style.display=f.kind==='single'?'none':'';
@@ -1125,10 +1149,13 @@ function refreshOutput(){
   const has=state.pairs.length>0;['#previewBtn','#pdfBtn','#pieceBtn','#sbsBtn'].forEach(s=>$(s).disabled=!has);
 }
 $('#bgSel').onchange=e=>setOvr('bg',e.target.value);
-$('#archChk').onchange=e=>setOvr('arch',e.target.checked);
+$('#shapeSel').innerHTML=SHAPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+$('#shapeSel').onchange=e=>{setOvr('shape',e.target.value);if(window.syncStyle)syncStyle();};
+function setCorners(on){const base=FORMATS.find(x=>x.id===state.fmtId);setOvr('radius',on?(base.radius>0?base.radius:6):0);if(window.syncStyle)syncStyle();}
+$('#cornerSel').onchange=e=>setCorners(e.target.value==='1');
 $('#capChk').onchange=e=>setOvr('caption',e.target.checked);
 $('#mirrorChk').onchange=e=>setOvr('mirror',e.target.checked);
-$('#dimReset').onclick=()=>{const o=state.ovr[state.fmtId]||{};const keep={};for(const k of['bg','arch','caption','mirror'])if(k in o)keep[k]=o[k];state.ovr[state.fmtId]=keep;save();refreshOutput();invalidate();};
+$('#dimReset').onclick=()=>{const o=state.ovr[state.fmtId]||{};const keep={};for(const k of['bg','arch','shape','caption','mirror'])if(k in o)keep[k]=o[k];state.ovr[state.fmtId]=keep;save();refreshOutput();invalidate();};
 $('#dpiSel').onchange=e=>{state.page.dpi=+e.target.value;save();};
 const pageSet=(k,v)=>{state.page[k]=v;save();refreshOutput();};
 $('#pageSel').onchange=e=>pageSet('size',e.target.value);
@@ -1410,8 +1437,23 @@ function enterFrame(){
   if(state.view!=='anaglyph'&&state.view!=='wiggle'&&state.view!=='piece')setView('anaglyph');else setView(state.view);
   if(state.sel<0)state.sel=0;
   const f=fmt();$('#w3sub').textContent=`Framing for: ${f.name}. Drag to choose what's in the window. Scroll or pinch to zoom.`;
-  renderVStrip();syncWiz();invalidate();
+  renderVStrip();syncWiz();syncStyle();invalidate();
 }
+const SHAPE_ICON={square:'<rect x="2" y="3" width="12" height="10"/>',rounded:'<rect x="2" y="3" width="12" height="10" rx="3"/>',arch:'<path d="M2 13V6Q8 1 14 6V13Z"/>',tall:'<path d="M2 13V8A6 6 0 0 1 14 8V13Z"/>',oval:'<ellipse cx="8" cy="8" rx="6" ry="5"/>'};
+const BGS=[['#000000','Black'],['#1b1712','Charcoal'],['#efe6d2','Cream'],['#d9c59c','Antique buff'],['#8a8f86','Slate gray'],['#ffffff','White']];
+window.syncStyle=function(){
+  const f=fmt(),sh=shapeOf(f),showShape=f.kind==='card'||f.kind==='slide';
+  $('#wStyle').style.display=showShape?'':'none';
+  $('#shapeChips').innerHTML=SHAPES.map(([v,l])=>`<button data-v="${v}" class="${v===sh?'on':''}"><svg viewBox="0 0 16 16" fill="currentColor">${SHAPE_ICON[v]}</svg>${l}</button>`).join('');
+  $('#wCornerRow').style.display=f.kind==='card'?'flex':'none';
+  $('#cornerChips').innerHTML=[['0','Square'],['1','Rounded']].map(([v,l])=>`<button data-v="${v}" class="${(f.radius>0)===(v==='1')?'on':''}">${l}</button>`).join('');
+  $('#wBgRow').style.display=f.kind==='card'?'flex':'none';
+  $('#bgSw').innerHTML=BGS.map(([c,l])=>`<button class="sw${c===f.bg?' on':''}" title="${l}" data-c="${c}" style="background:${c}"></button>`).join('');
+  $('#shapeSel').value=sh;$('#cornerSel').value=f.radius>0?'1':'0';$('#bgSel').value=f.bg;
+};
+$('#shapeChips').onclick=e=>{const b=e.target.closest('button');if(b){setOvr('shape',b.dataset.v);syncStyle();}};
+$('#cornerChips').onclick=e=>{const b=e.target.closest('button');if(b)setCorners(b.dataset.v==='1');};
+$('#bgSw').onclick=e=>{const b=e.target.closest('button');if(b){setOvr('bg',b.dataset.c);syncStyle();}};
 function renderVStrip(){
   const el=$('#vstrip');el.innerHTML='';
   state.pairs.forEach((p,i)=>{const b=document.createElement('button');b.className=(i===state.sel?'on':'')+(p.include?'':' off');const c=mkCanvas(144,108);c.getContext('2d').drawImage(p.thumb,0,0);b.appendChild(c);b.title=p.title||p.name;b.onclick=()=>{select(i);renderVStrip();syncWiz();};el.appendChild(b);});
