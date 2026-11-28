@@ -260,8 +260,8 @@ body.learn .app,body.learn #wizard{display:none!important}
   <aside id="tray">
     <h2>Stereo pairs</h2>
     <div class="drop" id="drop">
-      <b>Drop stereo photos here</b><br>or <label>choose files<input type="file" id="fileIn" multiple accept="image/*,.mpo,.jps,.MPO,.JPS"></label>
-      <small>Kandao QooCam EGO side-by-side JPGs, MPO (Fuji W3, Nintendo 3DS), JPS, over/under, or separate left + right photos (picked in order)</small>
+      <b>Drop stereo photos here</b><br>or <label>choose files<input type="file" id="fileIn" multiple accept="image/*,.mpo,.jps,.MPO,.JPS,.heic,.HEIC,.heif"></label>
+      <small>Kandao QooCam EGO side-by-side JPGs, iPhone spatial photos (HEIC), MPO (Fuji W3, Nintendo 3DS), JPS, over/under, or separate left + right photos (picked in order)</small>
     </div>
     <div style="display:flex;gap:6px;margin-top:10px">
       <button class="btn small" id="demoBtn">Add a demo pair</button>
@@ -365,11 +365,11 @@ body.learn .app,body.learn #wizard{display:none!important}
     <div class="wdrop" id="wdrop">
       <div class="big">Drop photos or a folder here</div>
       <div class="row">
-        <label class="btn primary">Choose photos<input type="file" id="wFiles" multiple accept="image/*,.mpo,.jps,.MPO,.JPS" hidden></label>
+        <label class="btn primary">Choose photos<input type="file" id="wFiles" multiple accept="image/*,.mpo,.jps,.MPO,.JPS,.heic,.HEIC,.heif" hidden></label>
         <label class="btn">Choose a folder<input type="file" id="wFolder" webkitdirectory multiple hidden></label>
         <button class="btn" id="wDemo">Try a demo pair</button>
       </div>
-      <small>QooCam EGO side-by-side JPGs work as they come off the card. MPO, JPS, over/under, or separate left + right photos also work.</small>
+      <small>QooCam EGO side-by-side JPGs work as they come off the card. iPhone spatial photos (HEIC), MPO, JPS, over/under, or separate left + right photos also work.</small>
     </div>
     <button class="learnlink" data-lgo="start">New to stereo photography? Start with the beginner's guide →</button>
     <div class="wstrip" id="wstrip"></div>
@@ -442,7 +442,7 @@ body.learn .app,body.learn #wizard{display:none!important}
 <dialog id="helpDlg">
   <div class="dlghead"><h2>How Verascope works</h2><button class="btn small" id="helpClose">Close</button></div>
   <div class="dlgbody help">
-    <p><b>1 · Load.</b> Drop side-by-side JPGs (the QooCam EGO saves 8000 × 3000 parallel side-by-side files, left eye on the left), MPO files, JPS files (cross-eyed order, swapped automatically), or a left and a right photo. Several files at once fill the tray.</p>
+    <p><b>1 · Load.</b> Drop side-by-side JPGs (the QooCam EGO saves 8000 × 3000 parallel side-by-side files, left eye on the left), iPhone spatial photos (HEIC), MPO files, JPS files (cross-eyed order, swapped automatically), or a left and a right photo. Several files at once fill the tray.</p>
     <p><b>2 · Align.</b> <i>Auto-align</i> matches a few hundred points between the eyes and removes vertical offset, tilt and size mismatch. That is what makes a stereoscope comfortable: corresponding points must sit at exactly the same height. It also measures the nearest and farthest points so it can place the <i>stereo window</i>.</p>
     <p><b>3 · Window.</b> The card or slide frame is a window the scene is seen through. Classic practice is to put the nearest object at the window, with everything else behind it. <i>Nearest → window</i> does that. Drag the <i>Depth</i> slider right to push the scene further back. The readout warns when the depth range (the <i>deviation</i>) exceeds about 1/30 of the image width, which strains the eyes in a lens stereoscope. Zooming in raises the deviation.</p>
     <p><b>4 · Crop.</b> Drag the preview to pan, and scroll or pinch to zoom. The crop always takes the shape of the chosen viewer's window.</p>
@@ -526,7 +526,7 @@ body.learn .app,body.learn #wizard{display:none!important}
 
     <div class="tier"><h3>1 · Free: what you already own<span class="tag">start here</span></h3>
       <div class="cam"><div class="h"><b>Any phone or camera, cha-cha method</b><span>base: you choose</span></div><p>Two shots, one step apart. It's the most flexible option of all, because you can pick any base for any distance, including hyperstereo. The catch is that nothing in the scene can move between shots.</p></div>
-      <div class="cam"><div class="h"><b>iPhone spatial photos (iPhone 15 Pro and later)</b><span>~20 mm base</span></div><p>The Camera app's Spatial mode records a true stereo pair. The iPhone Air, with a single rear lens, can't. The narrow base suits subjects from about 0.6 m to a few metres; landscapes come out flat. Photos are saved as spatial HEIC, so use an app that exports side-by-side JPEGs (several do) before loading them into Verascope.</p></div>
+      <div class="cam"><div class="h"><b>iPhone spatial photos (iPhone 15 Pro and later)</b><span>~20 mm base</span></div><p>The Camera app's Spatial mode records a true stereo pair. The iPhone Air, with a single rear lens, can't. The narrow base suits subjects from about 0.6 m to a few metres; landscapes come out flat. Verascope opens the spatial HEIC files directly and pulls out both eyes. AirDrop or export them unmodified, so the second view isn't dropped.</p></div>
     </div>
 
     <div class="tier"><h3>2 · Pocket stereo cameras ($200–400)<span class="tag">best value</span></h3>
@@ -763,8 +763,40 @@ function splitJPEGs(b){
   }
   return out;
 }
+/* ---- HEIC / Apple spatial photos (decoder loaded on demand) ---- */
+let heifMod=null;
+async function getHeif(){
+  if(heifMod)return heifMod;
+  await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/libheif-bundle.js';sc.onload=res;sc.onerror=()=>rej(new Error('Could not load the HEIC decoder'));document.head.appendChild(sc);});
+  let m=window.libheif;if(typeof m==='function')m=m();if(m&&typeof m.then==='function')m=await m;if(m&&m.ready&&typeof m.ready.then==='function')await m.ready;
+  heifMod=m;return m;
+}
+function isHeif(b){if(b.length<12||String.fromCharCode(b[4],b[5],b[6],b[7])!=='ftyp')return false;const br=String.fromCharCode(b[8],b[9],b[10],b[11]);return /^(heic|heix|heim|heis|hevc|hevx|mif1|msf1|mif2)$/.test(br);}
+// Returns [leftItemId,rightItemId] from the HEIF 'ster' entity group (the first entity is the left view), or null.
+function heifStereoIds(b){
+  const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const walk=(start,end,fn)=>{let p=start;while(p+8<=end){let size=dv.getUint32(p),hdr=8;const typ=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);if(size===1){size=Number(dv.getBigUint64(p+8));hdr=16;}else if(size===0)size=end-p;if(size<hdr)break;if(fn(p,size,typ,hdr)===false)return;p+=size;}};
+  let out=null;
+  walk(0,b.length,(p,size,typ,hdr)=>{if(typ!=='meta')return;
+    walk(p+hdr+4,p+size,(q,qs,qt,qh)=>{if(qt!=='grpl')return;
+      walk(q+qh,q+qs,(r,rs,rt,rh)=>{if(rt!=='ster')return;const n=dv.getUint32(r+rh+8);if(n>=2){out=[dv.getUint32(r+rh+12),dv.getUint32(r+rh+16)];return false;}});});
+    return false;});
+  return out;
+}
+async function decodeHeif(buf){
+  const lh=await getHeif(),dec=new lh.HeifDecoder(),imgs=dec.decode(buf),out=[];
+  let ids=null;try{const t=lh.heif_js_context_get_list_of_top_level_image_IDs(dec.decoder);if(t&&t.length===imgs.length)ids=Array.from(t);}catch(e){}
+  for(const [k,im] of imgs.entries()){
+    const w=im.get_width(),h=im.get_height(),id=ids?ids[k]:null;
+    const idata=new ImageData(w,h);
+    await new Promise((res,rej)=>im.display(idata,d=>d?res():rej(new Error('HEIC decode failed'))));
+    out.push({id,primary:im.is_primary(),w,h,bmp:await createImageBitmap(idata)});
+    try{im.free();}catch(e){}
+  }
+  return out;
+}
 async function addFiles(list){
-  const files=[...list].filter(f=>/^image\//.test(f.type)||/\.(mpo|jps|jpe?g|png|webp|tiff?|heic)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const files=[...list].filter(f=>/^image\//.test(f.type)||/\.(mpo|jps|jpe?g|png|webp|tiff?|heic|heif|hif)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   if(!files.length){toast('No image files found.');return;}
   busy(true,'Loading…');
   const singles=[];let added=0;
@@ -772,6 +804,16 @@ async function addFiles(list){
     try{
       const ext=(f.name.split('.').pop()||'').toLowerCase();
       const buf=new Uint8Array(await f.arrayBuffer());
+      if(isHeif(buf)){
+        busy(true,'Decoding HEIC…');
+        const imgs=await decodeHeif(buf),ster=heifStereoIds(buf);
+        let L=null,R=null;
+        if(ster){L=imgs.find(x=>x.id===ster[0]);R=imgs.find(x=>x.id===ster[1]);}
+        if(!(L&&R)){const big=imgs.filter(x=>x.w>=320);if(big.length>=2&&big[0].w===big[1].w&&big[0].h===big[1].h){[L,R]=big;}}
+        if(L&&R){addPair({name:f.name,bmps:[L.bmp,R.bmp],layout:'pair'});added++;}
+        else{const pr=imgs.find(x=>x.primary)||imgs[0];if(pr)singles.push({name:f.name,bmp:pr.bmp});}
+        busy(true,'Loading…');continue;
+      }
       if(buf[0]===0xFF&&buf[1]===0xD8){
         const parts=splitJPEGs(buf);
         if(parts.length>=2){
@@ -786,7 +828,7 @@ async function addFiles(list){
       else if(r<=0.62){addPair({name:f.name,bmps:[bmp],layout:'ou'});added++;}
       else if(/(^|[^a-z])(h?sbs|3d)([^a-z]|$)/i.test(f.name)&&r>1.6){addPair({name:f.name,bmps:[bmp],layout:'hsbs'});added++;}
       else singles.push({name:f.name,bmp});
-    }catch(e){console.error(e);toast('Could not read '+f.name+' (HEIC and RAW files need converting to JPG first).',5000);}
+    }catch(e){console.error(e);toast('Could not read '+f.name+(/\.(dng|cr\d|nef|arw|raf)$/i.test(f.name)?' (RAW files need converting to JPG first).':'.'),5000);}
   }
   for(let i=0;i+1<singles.length;i+=2){addPair({name:singles[i].name+' + '+singles[i+1].name,bmps:[singles[i].bmp,singles[i+1].bmp],layout:'pair'});added++;}
   busy(false);

@@ -6,7 +6,7 @@ Lay out stereo photographs at true size for real stereoscopes: Holmes stereo car
 
 ## What it does
 
-- **Loads** Kandao QooCam EGO side-by-side JPGs (8000 × 3000, left eye on the left), MPO files (Fuji W3, Nintendo 3DS), JPS files (cross-eyed order, swapped automatically), full or half side-by-side and over/under images, and separate left and right photos.
+- **Loads** Kandao QooCam EGO side-by-side JPGs (8000 × 3000, left eye on the left), iPhone spatial photos (HEIC; both eyes are read from the file's stereo-pair group), MPO files (Fuji W3, Nintendo 3DS), JPS files (cross-eyed order, swapped automatically), full or half side-by-side and over/under images, and separate left and right photos.
 - **Aligns** the two eyes by matching a few hundred image patches with normalised cross-correlation. A coarse-to-fine search, a left–right consistency check and a RANSAC fit remove vertical offset, rotation and size mismatch.
 - **Sets the stereo window** from the measured disparities. It puts the nearest object at the frame and reports the depth range (deviation) against the classic 1/30 rule.
 - **Crops** each pair to the chosen viewer's window shape, with pan and zoom on the preview.
@@ -31,3 +31,7 @@ Everything runs in the browser in one `index.html`. Photos never leave the compu
 | View-Master reel | ⌀ 89 | 11.75 × 10.5, ring radius 34.5 | opposite pairs |
 
 All dimensions can be edited in the app (Dimensions panel) and are remembered per format. Antique slides vary, so measure yours.
+
+## Third-party code
+
+`vendor/libheif-bundle.js` is [libheif](https://github.com/strukturag/libheif) compiled to WebAssembly by [libheif-js](https://github.com/catdad-experiments/libheif-js) (v1.23.5), unmodified, LGPL-3.0 (see `vendor/LICENSE-libheif.txt`). It is loaded only when an HEIC file is opened.
