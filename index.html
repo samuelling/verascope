@@ -224,6 +224,15 @@ body.learn .app,body.learn #wizard{display:none!important}
 .srcs a{color:var(--dim)}
 .learnlink{display:block;text-align:center;margin-top:16px;color:var(--brass2);font-size:14px;cursor:pointer;background:none;border:none;text-decoration:underline}
 @media (max-width:600px){.calc{grid-template-columns:1fr}.ltable td:first-child{white-space:normal}}
+#printRoot{display:none}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important;margin:0!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  .ppage{position:relative;overflow:hidden;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ppage:last-child{break-after:auto;page-break-after:auto}
+  .ppage img,.ppage svg{position:absolute;display:block}
+}
 @media (max-width:1100px){.app{grid-template-columns:230px minmax(0,1fr) 300px}}
 @media (max-width:860px){
   .app{display:block;height:auto}
@@ -344,7 +353,8 @@ body.learn .app,body.learn #wizard{display:none!important}
 
     <div class="actions">
       <button class="btn" id="previewBtn">Preview sheet</button>
-      <button class="btn primary" id="pdfBtn">Download print PDF</button>
+      <button class="btn primary" id="printBtn">Print now…</button>
+      <button class="btn" id="pdfBtn">Download print PDF</button>
       <button class="btn" id="pieceBtn">Download this piece (JPEG)</button>
       <button class="btn" id="sbsBtn">Save aligned side-by-side (JPEG)</button>
     </div>
@@ -426,7 +436,8 @@ body.learn .app,body.learn #wizard{display:none!important}
         <div id="sideQ"><div class="fgroup" style="margin-top:0">Which side of the film faces you?</div><div class="radio">
           <label><input type="radio" name="wmir" value="0"> The printed side faces my eyes <span class="hint">(usual)</span></label>
           <label><input type="radio" name="wmir" value="1"> The printed side faces the light. The layout is mirrored so it still reads correctly.</label></div></div>
-        <button class="btn primary bigbtn" id="wPdf">Download print PDF</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary bigbtn" id="wPrint" style="flex:1 1 180px">Print now…</button><button class="btn bigbtn" id="wPdf" style="flex:1 1 180px">Download PDF</button></div>
+        <div class="hint" style="margin-top:-6px">Print now opens your computer's print dialog with the sheets ready. Choose the printer and paper type there, and keep the scale at 100%.</div>
         <div class="howto" id="howto"></div>
       </div>
     </div>
@@ -658,6 +669,8 @@ body.learn .app,body.learn #wizard{display:none!important}
 </div></section>
 <div class="toast" id="toast"></div>
 <div class="busy" id="busy">Rendering…</div>
+<div id="printRoot" aria-hidden="true"></div>
+<style id="printPageStyle"></style>
 
 <script>
 'use strict';
@@ -1188,7 +1201,7 @@ function refreshOutput(){
   $('#outlineChk').checked=ps.outline;$('#marksChk').checked=ps.marks;$('#rulerChk').checked=ps.ruler;
   const L=layout(f,ps),n=pieceList(f).length;
   $('#sheetInfo').innerHTML=L.cells.length?`${L.cells.length} piece${L.cells.length>1?'s':''} per page${L.rot?' (turned 90°)':''}. ${n} piece${n!==1?'s':''} queued → ${n?Math.ceil(n/L.cells.length):0} page${Math.ceil(n/L.cells.length)!==1?'s':''}.`:'<span style="color:var(--bad)">This piece does not fit on that paper.</span>';
-  const has=state.pairs.length>0;['#previewBtn','#pdfBtn','#pieceBtn','#sbsBtn'].forEach(s=>$(s).disabled=!has);
+  const has=state.pairs.length>0;['#previewBtn','#pdfBtn','#printBtn','#pieceBtn','#sbsBtn'].forEach(s=>$(s).disabled=!has);
 }
 $('#bgSel').onchange=e=>setOvr('bg',e.target.value);
 $('#shapeSel').innerHTML=SHAPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
@@ -1350,6 +1363,58 @@ $('#sheetClose').onclick=()=>$('#sheetDlg').close();
 $('#pdfBtn').onclick=exportPDF;$('#pdfBtn2').onclick=exportPDF;
 $('#pieceBtn').onclick=async()=>{const p=cur();if(!p)return;const f=fmt(),dpi=dpiFor(f);busy(true,`Rendering at ${dpi} dpi…`);await tick();try{const c=renderPiece(f.kind==='reel'?reelPairs():p,f,dpi/25.4);await download(await toBlob(c,'image/jpeg',0.95),`verascope-${f.id}-${baseName()}.jpg`);}finally{busy(false);}};
 $('#sbsBtn').onclick=async()=>{const p=cur();if(!p)return;const f=fmt(),A=fmtAspect(f),{cw}=cropDims(p,A);const w=Math.round(Math.min(cw,4000)),h=Math.round(w/A);busy(true,'Rendering…');await tick();try{const c=mkCanvas(2*w,h),x=c.getContext('2d');drawEye(x,p,'L',0,0,w,h,A);drawEye(x,p,'R',w,0,w,h,A);await download(await toBlob(c,'image/jpeg',0.95),`${baseName()}-aligned-sbs.jpg`);}finally{busy(false);}};
+
+
+/* ====================== print now (system print dialog) ====================== */
+function pageSVG(f,L,pageNo,pageCount,nCells){
+  const ps=state.page,el=[];
+  if(ps.outline)for(const c of L.cells.slice(0,nCells)){
+    if(f.kind==='reel')el.push(`<circle cx="${c.x+L.pw/2}" cy="${c.y+L.ph/2}" r="${L.pw/2}" fill="none" stroke="#8c8c8c" stroke-width="0.12"/>`);
+    else el.push(`<rect x="${c.x}" y="${c.y}" width="${L.pw}" height="${L.ph}" rx="${f.radius}" fill="none" stroke="#8c8c8c" stroke-width="0.12"/>`);
+  }
+  if(ps.marks&&!L.exact&&L.margin>=3){
+    const xs=new Set(),ys=new Set(),m=L.margin,len=Math.min(5,m-1.5);
+    for(const c of L.cells.slice(0,nCells)){xs.add(+c.x.toFixed(3));xs.add(+(c.x+L.pw).toFixed(3));ys.add(+c.y.toFixed(3));ys.add(+(c.y+L.ph).toFixed(3));}
+    for(const x of xs)el.push(`<path d="M${x} ${m-1-len}V${m-1}M${x} ${L.H-m+1}V${L.H-m+1+len}" stroke="#000" stroke-width="0.18"/>`);
+    for(const y of ys)el.push(`<path d="M${m-1-len} ${y}H${m-1}M${L.W-m+1} ${y}H${L.W-m+1+len}" stroke="#000" stroke-width="0.18"/>`);
+  }
+  if(ps.ruler&&!L.exact&&L.foot){
+    const y=L.H-L.margin-L.foot+4,x0=(L.W-100)/2;let d=`M${x0} ${y}H${x0+100}`;
+    for(let i=0;i<=10;i++)d+=`M${x0+i*10} ${y-(i%5?1.2:2.2)}V${y}`;
+    el.push(`<path d="${d}" stroke="#000" stroke-width="0.25" fill="none"/>`);
+    el.push(`<text x="${x0}" y="${y+3.2}" font-family="Helvetica,Arial,sans-serif" font-size="2.3" fill="#555">${esc(`100 mm — printed at 100% this line measures exactly 100 mm.   ${f.name}   ·   page ${pageNo} of ${pageCount}`)}</text>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.W} ${L.H}" style="left:0;top:0;width:${L.W}mm;height:${L.H}mm">${el.join('')}</svg>`;
+}
+let printURLs=[];
+function clearPrint(){printURLs.forEach(u=>URL.revokeObjectURL(u));printURLs=[];$('#printRoot').innerHTML='';}
+async function printNow(){
+  const S=await makeSheets();if(!S)return;
+  const{f,L,list,per,pages}=S,dpi=Math.min(dpiFor(f),600),pxmm=dpi/25.4,root=$('#printRoot');
+  clearPrint();
+  try{
+    $('#printPageStyle').textContent=`@page{size:${L.W}mm ${L.H}mm;margin:0}`;
+    const waits=[];
+    for(let pg=0;pg<pages;pg++){
+      const page=document.createElement('div');page.className='ppage';page.style.width=L.W+'mm';page.style.height=L.H+'mm';
+      const slice=list.slice(pg*per,pg*per+per);
+      for(let i=0;i<slice.length;i++){
+        busy(true,`Preparing piece ${pg*per+i+1} of ${list.length} for printing…`);await tick();
+        let c=renderPiece(slice[i],f,pxmm);if(L.rot)c=rot90(c);
+        const url=URL.createObjectURL(await toBlob(c,'image/jpeg',0.94));printURLs.push(url);
+        const img=new Image();img.src=url;const cell=L.cells[i];
+        img.style.cssText=`left:${cell.x}mm;top:${cell.y}mm;width:${L.pw}mm;height:${L.ph}mm`;
+        waits.push(img.decode().catch(()=>{}));page.appendChild(img);
+      }
+      page.insertAdjacentHTML('beforeend',pageSVG(f,L,pg+1,pages,slice.length));
+      root.appendChild(page);
+    }
+    busy(true,'Opening the print dialog…');await Promise.all(waits);await tick();
+  }finally{busy(false);}
+  window.addEventListener('afterprint',()=>setTimeout(clearPrint,500),{once:true});
+  try{window.print();}catch(e){toast('This browser blocked printing here. Use Download PDF instead.',6000);clearPrint();}
+}
+$('#printBtn').onclick=printNow;
 
 /* ====================== demo pair ====================== */
 function demoPair(){
@@ -1541,15 +1606,15 @@ function enterPrint(){
 function drawWSheet(){
   const r=drawSheetTo($('#wSheet'),wPg,1400);
   const f=fmt();
-  if(!r){$('#wPgLbl').textContent='';$('#w4sub').textContent=state.pairs.some(p=>p.include)?'That piece does not fit on this paper. Pick a larger size.':'No photos are marked to print. Go back to step 3.';$('#wPdf').disabled=true;return;}
-  wPg=r.pg;$('#wPdf').disabled=false;
+  if(!r){$('#wPgLbl').textContent='';$('#w4sub').textContent=state.pairs.some(p=>p.include)?'That piece does not fit on this paper. Pick a larger size.':'No photos are marked to print. Go back to step 3.';$('#wPdf').disabled=true;$('#wPrint').disabled=true;return;}
+  wPg=r.pg;$('#wPdf').disabled=false;$('#wPrint').disabled=false;
   $('#wPgLbl').textContent=r.pages>1?`page ${r.pg+1} of ${r.pages}`:'';
   $('#wPgPrev').style.visibility=$('#wPgNext').style.visibility=r.pages>1?'visible':'hidden';
   const n=r.list.length;
   $('#w4sub').textContent=`${n} ${f.kind==='reel'?'reel':f.kind==='slide'?'slide':'piece'}${n>1?'s':''} for ${f.name}: ${r.per} per sheet, ${r.pages} sheet${r.pages>1?'s':''}.`;
 }
 $('#wPgPrev').onclick=()=>{wPg--;drawWSheet();};$('#wPgNext').onclick=()=>{wPg++;drawWSheet();};
-$('#wPdf').onclick=exportPDF;
+$('#wPdf').onclick=exportPDF;$('#wPrint').onclick=printNow;
 $('#wStartOver').onclick=()=>{state.pairs.length=0;state.sel=-1;renderList();refreshOutput();goStep(1);};
 function renderHowto(){
   const f=fmt(),ps=state.page,lab=ps.size==='exact';
@@ -1557,7 +1622,7 @@ function renderHowto(){
   let media,dialog;
   if(f.kind==='slide'||f.kind==='reel'){
     media=['Inkjet transparency film. Load it so the <b>rough, coated side</b> gets printed; ink beads up and smears on the smooth side.','Printing two copies and stacking them in register gives deeper blacks than one inkjet layer.'];
-    dialog=['Scale: <b>100% / Actual size</b>. Turn off "fit to page" and "borderless".','Paper type: <b>Transparency</b> if listed. Otherwise use Premium/Glossy Photo with the highest quality.','Let it dry for a day before cutting or glazing.'];
+    dialog=['Scale: <b>100% / Actual size</b>. Turn off "fit to page" and "borderless". With Print now, choose this in the dialog that opens.','Paper type: <b>Transparency</b> if listed. Otherwise use Premium/Glossy Photo with the highest quality.','Let it dry for a day before cutting or glazing.'];
   }else if(f.kind==='single'){
     media=['Glossy or luster photo paper. Wear red/cyan glasses with the <b>red lens on the left eye</b>.'];
     dialog=['Scale: <b>100% / Actual size</b>.','Paper type: glossy photo, best quality.'];
