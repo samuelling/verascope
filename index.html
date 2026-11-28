@@ -174,6 +174,52 @@ body:not(.guided) #wizard{display:none}
 .radio label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 .radio input{accent-color:var(--brass);margin-top:3px}
 @media (max-width:900px){.frame3{grid-template-columns:1fr}.vstrip{flex-direction:row;max-height:none;overflow-x:auto}.vstrip button{flex:0 0 96px}.print4{grid-template-columns:1fr}#wStageSlot .stage{height:62vw}}
+
+/* ---------- learn ---------- */
+body:not(.learn) #learn{display:none}
+body.learn .app,body.learn #wizard{display:none!important}
+#learn{height:calc(100% - 55px);overflow:auto;background:radial-gradient(1200px 500px at 50% -10%,#2a2219,var(--bg))}
+.lwrap{max-width:860px;margin:0 auto;padding:18px 22px 60px}
+.ltabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.ltabs button{background:var(--panel2);border:1.5px solid var(--line);border-radius:22px;padding:7px 16px;cursor:pointer;font-size:14px}
+.ltabs button.on{border-color:var(--brass);background:#3a2f20;color:var(--brass2)}
+.lpage{display:none}.lpage.on{display:block}
+.lpage h2{font:500 clamp(30px,4vw,42px)/1.08 var(--serif);text-align:center;color:var(--ink);margin:16px 0 6px;letter-spacing:0}
+.lpage .lede{text-align:center;color:var(--dim);font-size:16px;max-width:640px;margin:0 auto 26px}
+.lpage h3{font:600 22px var(--serif);text-transform:none;letter-spacing:0;color:var(--brass2);margin:30px 0 8px}
+.lpage p,.lpage li{font-size:16px;line-height:1.6;color:#e2d7c3}
+.lpage ul,.lpage ol{padding-left:22px}
+.lpage li{margin:5px 0}
+.lpage b{color:var(--ink)}
+.lpage a{color:var(--brass2)}
+.callout{background:#231d16;border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:8px;padding:12px 16px;margin:16px 0}
+.callout p{margin:0}
+.tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 18px 12px;margin:14px 0}
+.tier h3{margin-top:12px}
+.tier .tag{display:inline-block;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#1b150e;background:var(--brass);border-radius:20px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.cam{border-top:1px solid var(--line);padding:10px 0}
+.cam:first-of-type{border-top:none}
+.cam .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.cam .h b{font-size:16.5px}
+.cam .h span{font:500 13px var(--mono);color:var(--brass2);white-space:nowrap}
+.cam p{margin:4px 0 0;font-size:15px}
+.ltable{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+.ltable th,.ltable td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:#e2d7c3}
+.ltable th{color:var(--dim);font:600 12px var(--sans);text-transform:uppercase;letter-spacing:.08em}
+.ltable td:first-child{white-space:nowrap;color:var(--ink);font-weight:500}
+.timeline{list-style:none;padding:0!important;border-left:2px solid var(--line);margin-left:8px}
+.timeline li{position:relative;padding:0 0 14px 22px;margin:0}
+.timeline li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--brass)}
+.timeline .yr{font:600 15px var(--mono);color:var(--brass2);display:block}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.calc label{font-size:13px;color:var(--dim);display:block;margin-bottom:4px}
+.calc input{width:100%;background:#16120e;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:16px}
+.calc .out{grid-column:1/-1;font-size:16px;color:var(--ink);line-height:1.5}
+.calc .out b{color:var(--brass2);font-family:var(--mono)}
+.srcs{font-size:13px!important;color:var(--dim)!important;margin-top:30px}
+.srcs a{color:var(--dim)}
+.learnlink{display:block;text-align:center;margin-top:16px;color:var(--brass2);font-size:14px;cursor:pointer;background:none;border:none;text-decoration:underline}
+@media (max-width:600px){.calc{grid-template-columns:1fr}.ltable td:first-child{white-space:normal}}
 @media (max-width:1100px){.app{grid-template-columns:230px minmax(0,1fr) 300px}}
 @media (max-width:860px){
   .app{display:block;height:auto}
@@ -202,7 +248,7 @@ body:not(.guided) #wizard{display:none}
   <h1>VERASCOPE</h1>
   <span class="sub">stereo photographs, laid out true to size for real stereoscopes</span>
   <span class="sp"></span>
-  <div class="seg modeSeg" id="modeSeg"><button data-m="guided" title="Step-by-step">Guided</button><button data-m="workshop" title="Every control on one screen">Workshop</button></div>
+  <div class="seg modeSeg" id="modeSeg"><button data-m="guided" title="Step-by-step">Guided</button><button data-m="workshop" title="Every control on one screen">Workshop</button><button data-m="learn" title="Guides to stereo photography">Learn</button></div>
   <button class="btn" id="helpBtn">How it works</button>
 </header>
 
@@ -320,13 +366,14 @@ body:not(.guided) #wizard{display:none}
       </div>
       <small>QooCam EGO side-by-side JPGs work as they come off the card. MPO, JPS, over/under, or separate left + right photos also work.</small>
     </div>
+    <button class="learnlink" data-lgo="start">New to stereo photography? Start with the beginner's guide →</button>
     <div class="wstrip" id="wstrip"></div>
     <div class="wnav"><span class="hint" id="w1info"></span><button class="btn primary" id="w1next">Next: choose a viewer →</button></div>
   </div>
 
   <div class="wstep" data-s="2">
     <h2 class="wq">What will you look at them with?</h2>
-    <p class="wsub">Each card shows your own photo laid out for that viewer.</p>
+    <p class="wsub">Each card shows your own photo laid out for that viewer. <a href="#" data-lgo="hist" style="color:var(--brass2)">About these formats</a></p>
     <div id="fmtGrid"></div>
     <div class="wnav"><button class="btn" data-go="1">← Photos</button><button class="btn primary" id="w2next">Next: frame each picture →</button></div>
   </div>
@@ -406,6 +453,132 @@ body:not(.guided) #wizard{display:none}
   </div>
 </dialog>
 
+<section id="learn"><div class="lwrap">
+  <nav class="ltabs" id="ltabs"><button data-l="start" class="on">New to stereo</button><button data-l="cams">Cameras by tier</button><button data-l="hist">Formats &amp; history</button></nav>
+
+  <article class="lpage on" data-l="start">
+    <h2>Stereo photography, from scratch</h2>
+    <p class="lede">A stereo photograph is two ordinary photographs taken a few centimetres apart. A viewer shows each eye only its own photo, and your brain merges them into one picture with depth.</p>
+
+    <h3>How the trick works</h3>
+    <p>Your eyes sit about 6.5 cm apart, so each sees the world from a slightly different spot. Near things shift a lot between the two views and far things hardly shift at all. Your visual system reads that difference (<b>binocular disparity</b>) as depth. A stereo camera does the same thing with two lenses. A stereoscope then keeps the views apart, so the left eye sees only the left photo and the right eye only the right.</p>
+
+    <h3>The one rule worth memorising: 1/30</h3>
+    <p>The distance between the two lenses is the <b>stereo base</b>. As a starting point, keep the <b>nearest</b> thing in the picture at least <b>30 times the base</b> away from the camera. With a 65 mm base, that's about 2 metres. Go closer and the near and far parts of the scene separate more than your eyes can comfortably fuse. Stay much farther away and the depth flattens out. It's a rule of thumb, not physics: stereo photographers argue between 1/30 and 1/50, and some subjects take more.</p>
+    <div class="calc" id="baseCalc">
+      <div><label for="cbBase">Stereo base of your camera (mm)</label><input id="cbBase" type="number" value="65" min="1"></div>
+      <div><label for="cbNear">Nearest object you want sharp in depth (m)</label><input id="cbNear" type="number" value="2" step="0.1" min="0.05"></div>
+      <div class="out" id="cbOut"></div>
+    </div>
+
+    <h3>Three ways to take your first pair</h3>
+    <ol>
+      <li><b>The cha-cha, with any camera or phone.</b> Take a photo, shift your weight sideways by about 1/30 of the distance to the nearest object, and take a second. Keep the camera level and pointed the same way, and don't twist it. This only works for subjects that don't move, such as buildings, still lifes and landscapes.</li>
+      <li><b>A phone with spatial capture.</b> Recent iPhones take true stereo pairs with two of their rear lenses. The lenses are close together, so these suit people and things from about half a metre to a few metres away.</li>
+      <li><b>A dedicated stereo camera.</b> Both views are taken at the same instant, so moving subjects such as kids, water and leaves in wind all work. Maya's QooCam EGO is one. See <a href="#" data-lgo="cams">Cameras by tier</a>.</li>
+    </ol>
+
+    <h3>Composing for depth</h3>
+    <ul>
+      <li><b>Build layers.</b> A near object, a middle and a background give the eye a staircase to climb. A flat wall, or a distant mountain with nothing in front, looks flat in stereo too.</li>
+      <li><b>Mind the frame edges.</b> Something close that gets cut off by the left or right edge appears in one eye's view but not the other. That's jarring. Keep near objects inside the frame, or out of it entirely.</li>
+      <li><b>Avoid what differs between eyes.</b> Strong reflections, glare on water and fast motion all look different to each lens and shimmer in the viewer ("retinal rivalry").</li>
+      <li><b>Keep it level and sharp.</b> Vertical misalignment, where one eye sees things slightly higher than the other, is the biggest cause of eyestrain. Verascope removes it automatically. Use a small aperture so near and far are both in focus. Blur reads oddly in stereo.</li>
+    </ul>
+
+    <h3>The stereo window</h3>
+    <p>When you look into a stereoscope, the card's or slide's frame acts like a window you're looking through. The classic convention is that <b>everything sits behind the window</b>: the nearest object at the frame, the rest of the scene beyond it. Things that poke "through" the window can be striking, but they feel wrong when the frame cuts them off. Verascope places the window for you on the nearest object, and step 3 shows a depth meter while you crop. Zooming in raises the depth, because the same disparities fill a smaller window.</p>
+
+    <h3>Bending the rules: hyper and macro</h3>
+    <p><b>Hyperstereo</b> uses a base much wider than your eyes, such as metres apart for a mountain range or a city from the air. Distant scenes gain depth they'd never have in life, but they also look like miniature models, because your brain assumes a human eye spacing. <b>Macro stereo</b> goes the other way: a base of a few millimetres for flowers, insects and coins. Both follow the same 1/30 logic. Only the scale changes.</p>
+
+    <h3>Ways to look at the results</h3>
+    <ul>
+      <li><b>Stereoscopes</b> for cards and slides, such as your Holmes viewer and Vérascope. These give the best experience, which is what this app is for.</li>
+      <li><b>Free-viewing.</b> With practice you can merge a small pair without any viewer, by relaxing your eyes (parallel) or crossing them (cross-view). Verascope prints both.</li>
+      <li><b>Anaglyph</b> red/cyan prints. Cheap glasses and easy to share, at the cost of some colour accuracy.</li>
+      <li><b>Headsets and phone viewers</b> such as Vision Pro, Quest and Cardboard, and the EGO's own clip-on viewer.</li>
+    </ul>
+
+    <h3>Where to find other stereo people</h3>
+    <ul>
+      <li><a href="https://stereoworld.org" target="_blank" rel="noopener">National Stereoscopic Association</a>, publisher of <i>Stereo World</i>, with traveling slide and card folios.</li>
+      <li><a href="https://isu3d.org" target="_blank" rel="noopener">International Stereoscopic Union</a>, which runs a world congress and card exchanges.</li>
+      <li><a href="https://stereoscopy.blog" target="_blank" rel="noopener">The Stereoscopy Blog</a>, with friendly, practical tutorials and camera reviews.</li>
+    </ul>
+    <button class="learnlink" data-mode="guided">Ready? Start making prints →</button>
+  </article>
+
+  <article class="lpage" data-l="cams">
+    <h2>Stereo cameras, by tier</h2>
+    <p class="lede">From the phone in your pocket to medium-format film. The <b>stereo base</b> next to each one tells you its best working distance: multiply by 30 for the nearest comfortable subject.</p>
+    <div class="callout"><p>Prices are approximate US new prices in late 2026, from retailer listings; "used" means the camera is discontinued and bought second-hand. The 3D camera market changes quickly, so check before buying.</p></div>
+
+    <div class="tier"><h3>1 · Free: what you already own<span class="tag">start here</span></h3>
+      <div class="cam"><div class="h"><b>Any phone or camera, cha-cha method</b><span>base: you choose</span></div><p>Two shots, one step apart. It's the most flexible option of all, because you can pick any base for any distance, including hyperstereo. The catch is that nothing in the scene can move between shots.</p></div>
+      <div class="cam"><div class="h"><b>iPhone spatial photos (iPhone 15 Pro and later)</b><span>~20 mm base</span></div><p>The Camera app's Spatial mode records a true stereo pair. The iPhone Air, with a single rear lens, can't. The narrow base suits subjects from about 0.6 m to a few metres; landscapes come out flat. Photos are saved as spatial HEIC, so use an app that exports side-by-side JPEGs (several do) before loading them into Verascope.</p></div>
+    </div>
+
+    <div class="tier"><h3>2 · Pocket stereo cameras ($200–400)<span class="tag">best value</span></h3>
+      <div class="cam"><div class="h"><b>Kandao QooCam EGO</b><span>65 mm base · ~$320</span></div><p>Two 4000 × 3000 sensors at eye spacing, saved as one 8000 × 3000 side-by-side JPEG that Verascope reads directly. The magnetic clip-on viewer shows your shot in 3D immediately, which teaches composition quickly. There's no autofocus, so give it a moment to settle on close subjects. The nearest comfortable subject is about 2 m.</p></div>
+      <div class="cam"><div class="h"><b>XREAL Beam Pro</b><span>50 mm base · from ~$200</span></div><p>An Android device built as a companion to XREAL's AR glasses, but its dual 50 MP cameras make it a capable, cheap stereo camera on its own. It saves side-by-side files. A good second camera for closer subjects, from about 1.5 m.</p></div>
+    </div>
+
+    <div class="tier"><h3>3 · Enthusiast</h3>
+      <div class="cam"><div class="h"><b>Fujifilm FinePix Real 3D W3</b><span>75 mm base · used</span></div><p>From 2010, and still the classic digital stereo compact: 3× zoom, glasses-free 3D screen, and MPO files that Verascope opens. It's discontinued, so look for one second-hand. Small sensors, so expect point-and-shoot quality. Base-extender rigs exist for hyperstereo.</p></div>
+      <div class="cam"><div class="h"><b>Canon RF-S 7.8mm f/4 STM DUAL</b><span>11.8 mm base · ~$400–500</span></div><p>A stereo lens for Canon's APS-C mirrorless bodies (EOS R7, R50, R50 V). It puts both views side by side on one sensor, with autofocus. The tiny base makes it a close-up tool, best from about 15–50 cm. It's excellent for objects, food and small scenes, and weak for anything far away.</p></div>
+      <div class="cam"><div class="h"><b>Beam-splitter attachments: Loreo Lens-in-a-Cap, Kúla Deeper</b><span>~$150–250</span></div><p>Optics that split one camera's frame into a left and a right half, so any DSLR or mirrorless camera becomes a stereo camera. Each eye gets half the sensor, and the Loreo's f/11–22 fixed aperture needs good light. They're cheap and fun, and the output is side-by-side, ready for Verascope.</p></div>
+    </div>
+
+    <div class="tier"><h3>4 · Serious: twin-camera rigs</h3>
+      <div class="cam"><div class="h"><b>Two identical cameras on a bar</b><span>base: ~60 mm and up</span></div><p>This is how most demanding stereo photographers work. Two matching bodies and lenses sit side by side, ideally with synchronised shutters and identical settings. You get full sensor quality per eye and a base you can adjust. Small bodies get the base closest to eye spacing; set them farther apart for landscapes. Expect some fiddling to keep zoom, focus and exposure matched. That fiddling is also why Verascope's alignment step exists.</p></div>
+      <div class="cam"><div class="h"><b>A slide bar for macro and still life</b><span>base: millimetres</span></div><p>One camera on a sliding rail, shifted between exposures by a measured amount. It's the precise version of the cha-cha, and the standard method for macro stereo.</p></div>
+      <div class="cam"><div class="h"><b>VR180 cameras and dual-fisheye lenses</b><span>$1,000–4,000</span></div><p>The Canon 3.9 mm and 5.2 mm dual fisheye lenses and dedicated VR180 cameras are built for headsets, not prints. Their extremely wide fisheye views need heavy cropping and reprojection before they suit a card or slide. Skip them unless video for headsets is the main goal.</p></div>
+    </div>
+
+    <div class="tier"><h3>5 · Film: the classics, still working<span class="tag">used</span></h3>
+      <div class="cam"><div class="h"><b>Stereo Realist (1947) and its rivals</b><span>~70 mm base · 35 mm film</span></div><p>The camera that defined the 1950s boom and the 41 × 101 mm "Realist format" slide. It's still plentiful and inexpensive second-hand. The Kodak Stereo and Revere 33 are friendlier to handle. Shoot slide film and mount it, or scan negatives and bring the pairs into Verascope.</p></div>
+      <div class="cam"><div class="h"><b>Sputnik (1959)</b><span>120 roll film</span></div><p>A Soviet medium-format stereo camera that gives six large pairs per roll. Owners describe medium-format stereo slides as breathtaking. It's cheap for what it delivers, but check for light leaks.</p></div>
+      <div class="cam"><div class="h"><b>View-Master Personal (1952) and Nimslo (1980s)</b><span>35 mm film</span></div><p>The Personal shoots tiny chips for your own reels. The four-lens Nimslo was made for lenticular prints, but any two of its frames make a usable stereo pair.</p></div>
+      <div class="cam"><div class="h"><b>Jules Richard Vérascope</b><span>45 × 107 mm glass plates</span></div><p>The camera family behind your Vérascope slides, made from 1893. The later Vérascope F40 moved to 35 mm film. The glass-plate originals are mostly collector pieces now. Verascope's job is to let a modern camera feed the old viewer.</p></div>
+    </div>
+  </article>
+
+  <article class="lpage" data-l="hist">
+    <h2>Formats &amp; history</h2>
+    <p class="lede">Nearly two centuries of stereo formats, and the dimensions Verascope uses to print for them.</p>
+    <ul class="timeline">
+      <li><span class="yr">1838</span>Charles Wheatstone describes stereoscopic vision to the Royal Society and builds a mirror stereoscope, before photography existed, using drawings.</li>
+      <li><span class="yr">1849–51</span>David Brewster's compact lens stereoscope, built commercially by Duboscq in Paris, is a hit at the 1851 Great Exhibition. Stereo becomes the first photographic mass medium.</li>
+      <li><span class="yr">1854</span>The London Stereoscopic Company is founded. Its photographers fan out across Europe. Daguerreotypes and glass views settle near 8.5 × 17 cm.</li>
+      <li><span class="yr">1861</span>Oliver Wendell Holmes designs the light, open hand viewer and deliberately doesn't patent it. With Joseph Bates's focusing slide, it becomes the classic American stereoscope for the 3½ × 7 in card.</li>
+      <li><span class="yr">1880s–1920s</span>Underwood &amp; Underwood and Keystone sell stereoviews by the millions, including boxed "Tours of the World." By 1921 Keystone is effectively the only US publisher.</li>
+      <li><span class="yr">1893</span>Jules Richard introduces the Vérascope and the small 45 × 107 mm glass format. With the 6 × 13 cm format, it revives amateur stereo in Europe. Taxiphote cabinet viewers hold trays of 25 slides.</li>
+      <li><span class="yr">1939</span>William Gruber and Harold Graves launch View-Master: seven pairs of tiny Kodachrome chips on a cardboard reel. Some 1.5 billion reels follow.</li>
+      <li><span class="yr">1947</span>The Stereo Realist sets the 35 mm "Realist format" (5-perforation pairs in 41 × 101 mm mounts) and starts the 1950s boom. The Kodak Stereo, View-Master Personal and dozens of others follow.</li>
+      <li><span class="yr">1959</span>The Soviet Sputnik brings stereo to 120 medium-format film.</li>
+      <li><span class="yr">1980s</span>The Nimslo and its cousins try lenticular prints that need no viewer.</li>
+      <li><span class="yr">2009–11</span>Fujifilm's W1 and W3 and the Nintendo 3DS make digital stereo mainstream for a moment, along with the MPO file format.</li>
+      <li><span class="yr">2022–now</span>Pocket stereo cameras (QooCam EGO, XREAL Beam Pro), spatial capture on phones, and headsets bring stereo back again. Verascope sends their files back to the old viewers.</li>
+    </ul>
+
+    <h3>The standard formats</h3>
+    <table class="ltable"><thead><tr><th>Format</th><th>Size</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Holmes card</td><td>3½ × 7 in</td><td>Two roughly 3-inch images, often with arched tops. Cards from the 1850s to the 1930s.</td></tr>
+      <tr><td>Modern card</td><td>4¼ × 7 in</td><td>Today's club standard. Fits Holmes viewers.</td></tr>
+      <tr><td>8.5 × 17 cm glass</td><td>85 × 170 mm</td><td>Early glass and daguerreotype views.</td></tr>
+      <tr><td>6 × 13 cm glass</td><td>60 × 130 mm</td><td>The main European glass format, alongside 45 × 107.</td></tr>
+      <tr><td>Vérascope</td><td>45 × 107 mm</td><td>Small glass. A wide centre bar, often carrying the title.</td></tr>
+      <tr><td>Realist (5P)</td><td>41 × 101 mm mount</td><td>35 mm slides. Apertures about 23 × 21.7 mm, 62 mm apart.</td></tr>
+      <tr><td>European (7P)</td><td>41 × 101 mm mount</td><td>Wider frames from the Vérascope F40, Iloca and FED.</td></tr>
+      <tr><td>View-Master</td><td>90 mm reel</td><td>Seven pairs of chips of about 11.75 × 10.5 mm, each pair opposite across the disc.</td></tr>
+    </tbody></table>
+
+    <h3>Why glass positives look "swapped"</h3>
+    <p>A camera lens flips the image upside down and left to right. On a stereo negative, read the right way up, the <b>left eye's picture sits on the right</b>. Makers of glass positives had to <b>transpose</b> the pair, swapping the halves, before a viewer would show depth instead of an inside-out scene. Dedicated transposing printers were made for exactly this job. Digital files don't have the problem. Verascope prints the left view on the left as you look through the slide, and the <b>Mirror</b> option handles film that's mounted printed-side toward the light.</p>
+    <p class="srcs">Further reading: <a href="https://stereoscopyhistory.net" target="_blank" rel="noopener">stereoscopyhistory.net</a> · <a href="https://en.wikipedia.org/wiki/Stereoscope" target="_blank" rel="noopener">Wikipedia: Stereoscope</a> · <a href="https://en.wikipedia.org/wiki/Stereo_Realist" target="_blank" rel="noopener">Wikipedia: Stereo Realist</a></p>
+  </article>
+</div></section>
 <div class="toast" id="toast"></div>
 <div class="busy" id="busy">Rendering…</div>
 
@@ -1084,9 +1257,10 @@ const SHORT={holmes:'Antique Holmes and Keystone hand viewers',card4x7:'Today\'s
 let wStep=1,wPg=0;
 const stageHome=stage.parentNode,readoutEl=$('#readout');
 function setMode(m){
-  document.body.classList.toggle('guided',m==='guided');
+  document.body.classList.toggle('guided',m==='guided');document.body.classList.toggle('learn',m==='learn');
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  try{localStorage.setItem('verascope.mode',m)}catch(e){}
+  if(m!=='learn')try{localStorage.setItem('verascope.mode',m)}catch(e){}
+  if(m==='learn')return;
   if(m==='guided')goStep(state.pairs.length?Math.max(wStep,1):1);
   else{stageHome.insertBefore(stage,readoutEl);setView(state.view==='piece'?'piece':state.view);refreshOutput();}
   invalidate();
@@ -1245,6 +1419,25 @@ function renderHowto(){
   $('#howto').innerHTML=`<h4>What to print on</h4><ul>${li(media)}</ul><h4>In the print dialog</h4><ol>${li(dialog)}</ol><h4>Cut and assemble</h4><ol>${li(f.steps.map(esc))}</ol>`;
 }
 
+
+/* ====================== learn ====================== */
+function showLearn(tab){
+  document.querySelectorAll('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.l===tab));
+  document.querySelectorAll('.lpage').forEach(p=>p.classList.toggle('on',p.dataset.l===tab));
+  $('#learn').scrollTop=0;
+}
+$('#ltabs').onclick=e=>{const b=e.target.closest('button');if(b)showLearn(b.dataset.l);};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-lgo]');if(a){e.preventDefault();setMode('learn');showLearn(a.dataset.lgo);return;}
+  const m=e.target.closest('.learnlink[data-mode]');if(m)setMode(m.dataset.mode);
+});
+function baseCalc(){
+  const b=parseFloat($('#cbBase').value),d=parseFloat($('#cbNear').value);if(!(b>0)||!(d>0)){$('#cbOut').textContent='';return;}
+  const near=b*30/1000,base=d*1000/30;
+  const fmtM=v=>v<1?`${Math.round(v*100)} cm`:`${v.toFixed(1)} m`,fmtB=v=>v<10?`${v.toFixed(1)} mm`:v<1000?`${Math.round(v)} mm`:`${(v/1000).toFixed(2)} m`;
+  $('#cbOut').innerHTML=`With a <b>${b} mm</b> base, keep the nearest object beyond about <b>${fmtM(near)}</b>.<br>For a nearest object at <b>${fmtM(d)}</b>, shift the camera about <b>${fmtB(base)}</b> between cha-cha shots.`;
+}
+$('#cbBase').oninput=$('#cbNear').oninput=baseCalc;baseCalc();
 /* start */
 (function(){let m='guided';try{m=localStorage.getItem('verascope.mode')||'guided'}catch(e){}setMode(m);})();
 window.__vs={state,autoAlign,addPair,exportPDF,renderPiece,fmt,layout,pieceList,demoPair,buildPDF};
